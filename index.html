@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="How a shipment logbook web app was built in about ten weeks: quote comparison, live status, delivery emails and a rules-only assistant. All screens use invented data.">
+<meta name="description" content="How a shipment logbook web app was built in about twelve weeks: quote comparison, live status, delivery emails and a rules-only assistant. All screens use invented data.">
 <meta property="og:title" content="Sevkiyat Defteri case study">
-<meta property="og:description" content="How a shipment logbook web app was built in about ten weeks: quote comparison, live status, delivery emails and a rules-only assistant. All screens use invented data.">
+<meta property="og:description" content="How a shipment logbook web app was built in about twelve weeks: quote comparison, live status, delivery emails and a rules-only assistant. All screens use invented data.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://mkemalkahraman.github.io/sevkiyatdefteri-case-study/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -138,10 +138,10 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var
 
   <section>
     <div class="stats">
-      <div><b>1,153</b><span>automated tests, all passing</span></div>
-      <div><b>44</b><span>database migrations</span></div>
-      <div><b>167</b><span>versions in about 10 weeks</span></div>
-      <div><b>26</b><span>tables, every one with row-level security</span></div>
+      <div><b>1,238</b><span>automated tests, all passing</span></div>
+      <div><b>46</b><span>database migrations</span></div>
+      <div><b>175</b><span>versions in about 12 weeks</span></div>
+      <div><b>27</b><span>tables, every one with row-level security</span></div>
     </div>
   </section>
 
@@ -265,6 +265,26 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var
     <figure class="wide-shot"><img src="img/order-email.webp" width="1504" height="1192" loading="lazy" alt="The prepared email: customer name, a short greeting, two products with quantities and a total, and the delivery address highlighted"><figcaption>The email the app prepares (invented data)</figcaption></figure>
   </section>
 
+  <section>
+    <div class="row">
+      <div class="text">
+        <p class="label">Notes and reminders</p>
+        <h2>A note that appears on the right working day</h2>
+        <p>The person who plans deliveries used to keep reminders on paper. One customer wants about five tonnes every Wednesday, but not every week and not always the same amount, and the plan only arrives a month ahead. Now she writes one note per delivery date, and the app reminds her on the working day before the truck has to leave.</p>
+        <ul class="points">
+          <li>Customer, product and delivery point are picked from the existing cards, so a note never holds a typed name that can drift. If a card is renamed, the note shows the new name</li>
+          <li>A plan is a list of dates with quantities in kilograms or pieces. There is no repeat rule on purpose: a rule would remind about weeks that are skipped, and people stop reading reminders that are often wrong</li>
+          <li>Weekends and public holidays are skipped. A truck that leaves on Friday for a Monday delivery is reminded on Thursday. The holiday calendar was checked against the official religious-days calendar, and a test fails a year before the calendar runs out</li>
+          <li>One click turns a note into a trip form with the customer, point, product, quantity and date filled in. What only the warehouse knows (delivery note number, carrier, promised days) stays empty and is listed in a yellow strip until it is filled</li>
+          <li>The Notes button next to the trip views pulses only when something is due. A morning email (off until an admin switches it on) and an Outlook draft of the monthly plan are optional; the app never sends the plan itself</li>
+        </ul>
+        <p class="note" style="margin-top:18px">"Notlar" means "notes". "Sevkiyat olarak aç" means "open as a trip". "Planı gönder" means "send the plan" (it opens a draft). "Gecikti" means "late", "Bugün" means "today", "Yaklaşan" means "upcoming" and "Eksik" means "missing".</p>
+      </div>
+      <div class="shots"><figure class="phone one"><img src="img/notes-phone.webp" width="780" height="1688" loading="lazy" alt="Notes window: a late plan note in red, a note due today, and an upcoming note, each with customer, delivery point, product, quantity and buttons to open it as a trip or send the plan"><figcaption>The notes window (invented data)</figcaption></figure></div>
+    </div>
+    <figure class="wide-shot"><img src="img/note-to-trip.webp" width="1112" height="532" loading="lazy" alt="Top of a new trip form started from a note: a yellow strip names the customer, point, product and quantity and lists what is still missing"><figcaption>A trip started from a note (invented data)</figcaption></figure>
+  </section>
+
   <section id="lessons">
     <p class="label">Lessons from real bugs</p>
     <h2>What actually went wrong</h2>
@@ -293,7 +313,7 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var
 
   <section>
     <p class="label">Timeline</p>
-    <h2>About ten weeks, in eight steps</h2>
+    <h2>About twelve weeks, in ten steps</h2>
     <ol class="timeline">
       <li><b>28 Aug 2026</b><span>Version 1.0.0, the first version in the repository.</span></li>
       <li><b>8 to 9 Sep</b><span>Login becomes mandatory. Roles and row-level security arrive (versions 2.0 to 2.3).</span></li>
@@ -303,6 +323,8 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var
       <li><b>27 Oct to 2 Nov</b><span>Rules-only assistant, supplier-invoice reminders, slow-network fix, "customer pays freight" switch (2.72 to 2.81).</span></li>
       <li><b>3 Nov</b><span>Delivery promise counted in calendar days, code reorganised into feature folders (the sync core included, with no change in behaviour), secret and workflow scanning on every pull request (2.82).</span></li>
       <li><b>4 Nov</b><span>Order email drafted in Outlook when a trip is saved, never sent by the app (2.83).</span></li>
+      <li><b>8 to 13 Nov</b><span>One look for every email, drag-and-drop for the delivery-note PDF, the assistant answers customer due-day questions, one order email for a shared truck (2.84 to 2.88).</span></li>
+      <li><b>19 Nov</b><span>Notes that remind on the right working day, with a holiday calendar, a morning email and a trip form started from a note (2.89 to 2.90).</span></li>
     </ol>
   </section>
 

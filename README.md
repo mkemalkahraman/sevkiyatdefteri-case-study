@@ -10,9 +10,9 @@ A web app that a small trading company uses to track every delivery: what is on 
 
 - Web app that installs from the browser and runs on a phone home screen
 - React 19, TypeScript (strict), Vite, Supabase (Postgres, Auth, Realtime, Storage), Vercel
-- 1,153 automated tests, and the build stops when one fails
-- 26 database tables, every one with row-level security; secret keys exist only on the server
-- 44 database migrations and 167 logged versions in about ten weeks
+- 1,238 automated tests, and the build stops when one fails
+- 27 database tables, every one with row-level security; secret keys exist only on the server
+- 46 database migrations and 175 logged versions in about twelve weeks
 - A rules-only assistant (no language model) answers questions from the recorded data
 
 ## What it does
@@ -23,6 +23,7 @@ A web app that a small trading company uses to track every delivery: what is on 
 - **Assistant:** ask in plain Turkish; answers come from the recorded data and never change it
 - **Emails:** delivery notes, supplier due-date reminders and weekly backups, sent once each
 - **Order email:** prepared as an Outlook draft when a trip is saved; the person sends it, the app never does
+- **Notes and reminders:** a note per delivery date that reminds on the working day before the truck leaves (weekends and public holidays skipped) and turns into a trip form in one click
 
 ## Lessons from real bugs
 
