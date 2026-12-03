@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="How a shipment logbook web app was built in about twelve weeks: quote comparison, live status, delivery emails and a rules-only assistant. All screens use invented data.">
+<meta name="description" content="How a shipment logbook web app was built in about fourteen weeks: quote comparison, live status, delivery emails and a built-in assistant. All screens use invented data.">
 <meta property="og:title" content="Sevkiyat Defteri case study">
-<meta property="og:description" content="How a shipment logbook web app was built in about twelve weeks: quote comparison, live status, delivery emails and a rules-only assistant. All screens use invented data.">
+<meta property="og:description" content="How a shipment logbook web app was built in about fourteen weeks: quote comparison, live status, delivery emails and a built-in assistant. All screens use invented data.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://mkemalkahraman.github.io/sevkiyatdefteri-case-study/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -138,9 +138,9 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var
 
   <section>
     <div class="stats">
-      <div><b>1,238</b><span>automated tests, all passing</span></div>
-      <div><b>46</b><span>database migrations</span></div>
-      <div><b>175</b><span>versions in about 12 weeks</span></div>
+      <div><b>1,309</b><span>automated tests, all passing</span></div>
+      <div><b>48</b><span>database migrations</span></div>
+      <div><b>185</b><span>versions in about 14 weeks</span></div>
       <div><b>27</b><span>tables, every one with row-level security</span></div>
     </div>
   </section>
@@ -214,11 +214,13 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var
       <div class="text">
         <p class="label">Assistant</p>
         <h2>Ask in plain Turkish</h2>
-        <p>A small box mascot answers questions such as "how much did we pay carriers last month" or "which invoices are due this week". It does not use a language model. It reads the sentence with plain rules and picks a question type, and the numbers come from the data. If it does not understand a sentence, it logs it, and the rules are extended from that log.</p>
+        <p>A small box mascot answers questions such as "how much did we pay carriers last month" or "which invoices are due this week". Plain rules read the sentence and pick a question type. When an API key is configured, a typed question goes to a small language model (Claude Haiku) instead, which only picks the question type and the filters. In both cases the numbers are calculated by the app from its own data. If a sentence is not understood, it is logged, and the rules are extended from that log.</p>
         <ul class="points">
           <li>It only reads data. It cannot change anything, and a test checks that</li>
           <li>Each answer shows the rows behind the number, with links</li>
           <li>It covers shipments and the import (supplier invoice) side</li>
+          <li>The model sees the typed sentence, the previous one and today's date, never records or amounts. If it cannot be reached, the rules answer and the window says so</li>
+          <li>A name or period that the model returns but the records do not have is reported as not found, never silently dropped</li>
         </ul>
         <p class="note" style="margin-top:18px">"Koli" means "parcel". The mascot is named Koli. "Tedarik vadeleri" means "supplier due dates".</p>
       </div>
@@ -276,11 +278,12 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var
           <li>A plan is a list of dates with quantities in kilograms or pieces. There is no repeat rule on purpose: a rule would remind about weeks that are skipped, and people stop reading reminders that are often wrong</li>
           <li>Weekends and public holidays are skipped. A truck that leaves on Friday for a Monday delivery is reminded on Thursday. The holiday calendar was checked against the official religious-days calendar, and a test fails a year before the calendar runs out</li>
           <li>One click turns a note into a trip form with the customer, point, product, quantity and date filled in. What only the warehouse knows (delivery note number, carrier, promised days) stays empty and is listed in a yellow strip until it is filled</li>
+          <li>Open notes are grouped under due now, this week, next week and later, each with a count and a total; on a phone, delete sits behind a menu and filled dates in the plan form fold to one line</li>
           <li>The Notes button next to the trip views pulses only when something is due. A morning email (off until an admin switches it on) and an Outlook draft of the monthly plan are optional; the app never sends the plan itself</li>
         </ul>
         <p class="note" style="margin-top:18px">"Notlar" means "notes". "Sevkiyat olarak aç" means "open as a trip". "Planı gönder" means "send the plan" (it opens a draft). "Gecikti" means "late", "Bugün" means "today", "Yaklaşan" means "upcoming" and "Eksik" means "missing".</p>
       </div>
-      <div class="shots"><figure class="phone one"><img src="img/notes-phone.webp" width="780" height="1688" loading="lazy" alt="Notes window: a late plan note in red, a note due today, and an upcoming note, each with customer, delivery point, product, quantity and buttons to open it as a trip or send the plan"><figcaption>The notes window (invented data)</figcaption></figure></div>
+      <div class="shots"><figure class="phone one"><img src="img/notes-phone.webp" width="780" height="1688" loading="lazy" alt="Notes window grouped by due date: a late plan note and a note due today are open, this week and next week are empty, and later notes are listed with their total weight"><figcaption>The notes window (invented data)</figcaption></figure></div>
     </div>
     <figure class="wide-shot"><img src="img/note-to-trip.webp" width="1112" height="532" loading="lazy" alt="Top of a new trip form started from a note: a yellow strip names the customer, point, product and quantity and lists what is still missing"><figcaption>A trip started from a note (invented data)</figcaption></figure>
   </section>
@@ -295,6 +298,7 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var
       <div class="card"><p class="label">Testing</p><h3>The safety net that quietly stopped working</h3><p>One end-to-end test guards the sync between phone and server. A screen redesign changed the page structure, and the test started failing on its first line. Nobody saw it from version 2.69 to 2.80, because it ran only when someone asked for it.</p><p><b>Fix:</b> the test was rewritten against the new screens and now passes all 33 checks. Any change to the sync code requires it to pass.</p><p class="lesson">A check nobody runs is not a check.</p></div>
       <div class="card"><p class="label">Business rule</p><h3>One box, two meanings</h3><p>Each quote has a promised delivery time in days. An empty box was saved as 0, and 0 also meant "delivered on the day it leaves", so the two could not be told apart. Three screens also measured lateness in three ways: for a one-day promise, one screen marked a trip late after 24 hours and the other two after 36.</p><p><b>Fix:</b> the rule now lives in one module and counts calendar days. 0 is the day the truck leaves, 1 is the next day, an empty box means no promise. A trip is late only after the promised day has ended. A one-time migration turned the old zeros back into empty boxes.</p><p class="lesson">One rule, written in one place.</p></div>
       <div class="card"><p class="label">Email</p><h3>The email that looked right in the browser</h3><p>The first order email looked fine in a browser preview. In Outlook it was stretched across the whole window, text was squeezed together, and the logo vanished into the header of the same colour. Outlook draws email with the Word engine, which ignores a maximum width and does not keep padding on text blocks.</p><p><b>Fix:</b> the email now has a fixed width, the spacing is made of empty rows instead of padding, and the logo is gone. The design was checked against screenshots of the real Outlook window, over several rounds, until it fit.</p><p class="lesson">Test where it will be read, not where it was written.</p></div>
+      <div class="card"><p class="label">Layout</p><h3>The menu that scrolled away from itself</h3><p>On the settings page the left menu was pinned to the screen and had its own scrollbar. Scrolling down slid its first rows under the top bar, the last rows did not fit, and it sometimes did not come back up.</p><p><b>Fix:</b> the pinned position and the second scrollbar were removed, so the page has one scroll, and a test stops the menu from being pinned again.</p><p class="lesson">One page, one scroll.</p></div>
     </div>
   </section>
 
@@ -305,15 +309,15 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var
       <div class="card"><h3>Security</h3><p>Every table has row-level security, and the rules run in the database, so hiding a button is never the protection. Three roles: admin, writer, viewer. The browser holds only the public key. Secret keys live on the server only, and a test scans the code for them on every build. The anonymous role lost its table privileges (migration 042), as a second layer.</p></div>
       <div class="card"><h3>Data you can trust</h3><p>Deleting is soft: a record goes to a bin and can be restored. The audit log cannot be edited or deleted. Timestamps come from the server, not the phone. Database constraints reject impossible values.</p></div>
       <div class="card"><h3>Weak signal</h3><p>The app installs from the browser and opens from a saved copy when the network is slow. Changes made on one phone appear on the others within seconds through a live connection, and a slower refresh runs as a safety net.</p></div>
-      <div class="card"><h3>Tests before release</h3><p>The build stops if a type check or a test fails. Eight scripts drive a real browser against a fake server, so no test touches real data. Every pull request is also scanned for leaked secrets (Gitleaks) and for unsafe workflow settings (zizmor), and Dependabot proposes dependency updates once a month. A checklist in the project notes names the checks that must pass before a push.</p></div>
+      <div class="card"><h3>Tests before release</h3><p>The build stops if a type check or a test fails. Nine scripts drive a real browser against a fake server, so no test touches real data. Every pull request is also scanned for leaked secrets (Gitleaks) and for unsafe workflow settings (zizmor), and Dependabot proposes dependency updates once a month. A checklist in the project notes names the checks that must pass before a push.</p></div>
       <div class="card"><h3>Email</h3><p>A Gmail bridge sends delivery notes, due-date reminders, weekly backups and login codes. The server checks a shared key on every call. A quota guard stops sending before the daily limit, so login codes always have room.</p></div>
-      <div class="card"><h3>Privacy</h3><p>A written data-flow table lists what each outside service receives. No analytics, no ads, no AI service. Fonts are served by the app itself. Address lookups go to open map services and are the one place where delivery addresses leave the system. The notes say so. The delivery-note PDF used for an order email never leaves the browser: it is not uploaded and not stored.</p></div>
+      <div class="card"><h3>Privacy</h3><p>A written data-flow table lists what each outside service receives. No analytics, no ads. The only AI service is the optional assistant model, which receives the typed question and nothing from the records; ready-made example questions are not sent. Fonts are served by the app itself. Address lookups go to open map services and are the one place where delivery addresses leave the system. The notes say so. The delivery-note PDF used for an order email never leaves the browser: it is not uploaded and not stored.</p></div>
     </div>
   </section>
 
   <section>
     <p class="label">Timeline</p>
-    <h2>About twelve weeks, in ten steps</h2>
+    <h2>About fourteen weeks, in twelve steps</h2>
     <ol class="timeline">
       <li><b>28 Aug 2026</b><span>Version 1.0.0, the first version in the repository.</span></li>
       <li><b>8 to 9 Sep</b><span>Login becomes mandatory. Roles and row-level security arrive (versions 2.0 to 2.3).</span></li>
@@ -325,6 +329,8 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var
       <li><b>4 Nov</b><span>Order email drafted in Outlook when a trip is saved, never sent by the app (2.83).</span></li>
       <li><b>8 to 13 Nov</b><span>One look for every email, drag-and-drop for the delivery-note PDF, the assistant answers customer due-day questions, one order email for a shared truck (2.84 to 2.88).</span></li>
       <li><b>19 Nov</b><span>Notes that remind on the right working day, with a holiday calendar, a morning email and a trip form started from a note (2.89 to 2.90).</span></li>
+      <li><b>20 to 25 Nov</b><span>Scheduled emails moved to the database scheduler, delivery emails sent at once, supplier reminders narrowed to one seller (2.92 to 2.94).</span></li>
+      <li><b>3 Dec</b><span>Dead code removed and slow screens trimmed, the assistant can use a language model to read questions, notes grouped by week (2.94.1 to 2.96).</span></li>
     </ol>
   </section>
 

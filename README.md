@@ -10,10 +10,10 @@ A web app that a small trading company uses to track every delivery: what is on 
 
 - Web app that installs from the browser and runs on a phone home screen
 - React 19, TypeScript (strict), Vite, Supabase (Postgres, Auth, Realtime, Storage), Vercel
-- 1,238 automated tests, and the build stops when one fails
+- 1,309 automated tests, and the build stops when one fails
 - 27 database tables, every one with row-level security; secret keys exist only on the server
-- 46 database migrations and 175 logged versions in about twelve weeks
-- A rules-only assistant (no language model) answers questions from the recorded data
+- 48 database migrations and 185 logged versions in about fourteen weeks
+- An assistant answers questions from the recorded data; it works with plain rules and can optionally use a small language model to read the question
 
 ## What it does
 
@@ -23,7 +23,7 @@ A web app that a small trading company uses to track every delivery: what is on 
 - **Assistant:** ask in plain Turkish; answers come from the recorded data and never change it
 - **Emails:** delivery notes, supplier due-date reminders and weekly backups, sent once each
 - **Order email:** prepared as an Outlook draft when a trip is saved; the person sends it, the app never does
-- **Notes and reminders:** a note per delivery date that reminds on the working day before the truck leaves (weekends and public holidays skipped) and turns into a trip form in one click
+- **Notes and reminders:** a note per delivery date that reminds on the working day before the truck leaves (weekends and public holidays skipped) and turns into a trip form in one click; open notes are grouped by week
 
 ## Lessons from real bugs
 
@@ -33,6 +33,7 @@ A web app that a small trading company uses to track every delivery: what is on 
 - **The safety net that quietly stopped working:** an end-to-end test failed on its first line for several versions and nobody noticed. A check nobody runs is not a check.
 - **The email that looked right in the browser:** Outlook draws email with the Word engine, so a design checked in a browser stretched and lost its logo. It was fixed against screenshots of the real window.
 - **One box, two meanings:** an empty delivery promise was saved as 0, which also meant "same day", and three screens measured lateness three ways. The rule now lives in one place and counts calendar days.
+- **The menu that scrolled away from itself:** a pinned side menu with its own scrollbar slid under the top bar and got stuck. The page now has one scroll.
 
 The full write-up is on the [case study page](https://mkemalkahraman.github.io/sevkiyatdefteri-case-study/#lessons).
 
